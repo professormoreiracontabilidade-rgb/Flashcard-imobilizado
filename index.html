@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards CPC 27 | Professor Moreira</title>
+<style>
+  :root {
+    --azul-escuro:#073763;
+    --azul-frente:#d9ecff;
+    --rosa-verso:#ffd6e7;
+    --texto:#111827;
+    --branco:#ffffff;
+    --sombra:0 14px 35px rgba(0,0,0,.22);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    min-height:100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color:var(--texto);
+    background:linear-gradient(135deg,#eaf4ff,#fff1f7);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:14px;
+  }
+  .app {
+    width:min(1100px,100%);
+    min-height:min(92vh,720px);
+    background:rgba(255,255,255,.92);
+    border-radius:24px;
+    box-shadow:var(--sombra);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  header {
+    background:var(--azul-escuro);
+    color:white;
+    padding:16px 22px;
+    text-align:center;
+  }
+  header h1 { margin:0; font-size:clamp(22px,4vw,36px); letter-spacing:.5px; }
+  header p { margin:5px 0 0; font-size:clamp(14px,2vw,18px); opacity:.95; }
+  .bar {
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    justify-content:space-between;
+    background:#f7fbff;
+    border-bottom:1px solid #dbeafe;
+    flex-wrap:wrap;
+  }
+  .progressText { font-weight:800; color:var(--azul-escuro); font-size:18px; }
+  .progressWrap { flex:1; min-width:180px; height:12px; background:#dbeafe; border-radius:999px; overflow:hidden; }
+  .progressFill { height:100%; width:0%; background:var(--azul-escuro); transition:.25s; }
+  main {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:18px;
+  }
+  .scene {
+    width:100%;
+    max-width:980px;
+    aspect-ratio:16/9;
+    margin:0 auto;
+    perspective:1400px;
+  }
+  .card {
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .55s ease;
+    cursor:pointer;
+    border-radius:28px;
+  }
+  .card.flipped { transform:rotateY(180deg); }
+  .face {
+    position:absolute;
+    inset:0;
+    border-radius:28px;
+    backface-visibility:hidden;
+    border:4px solid rgba(7,55,99,.18);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:clamp(22px,4vw,54px);
+    box-shadow:0 10px 24px rgba(7,55,99,.18);
+  }
+  .front { background:var(--azul-frente); }
+  .back { background:var(--rosa-verso); transform:rotateY(180deg); }
+  .label {
+    position:absolute;
+    top:18px;
+    left:22px;
+    background:var(--azul-escuro);
+    color:white;
+    padding:8px 14px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:clamp(12px,1.8vw,16px);
+  }
+  .tap {
+    position:absolute;
+    bottom:16px;
+    right:22px;
+    color:#374151;
+    font-size:clamp(12px,1.7vw,15px);
+    font-weight:700;
+    opacity:.8;
+  }
+  .text {
+    font-size:clamp(24px,4.2vw,48px);
+    line-height:1.18;
+    font-weight:900;
+    max-width:92%;
+  }
+  .back .text { font-size:clamp(23px,3.8vw,42px); }
+  .controls {
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:18px 10px 4px;
+  }
+  button {
+    border:none;
+    border-radius:16px;
+    padding:14px 22px;
+    font-size:18px;
+    font-weight:900;
+    cursor:pointer;
+    color:white;
+    background:var(--azul-escuro);
+    min-width:140px;
+    box-shadow:0 5px 12px rgba(7,55,99,.24);
+  }
+  button.secondary { background:#475569; }
+  button:active { transform:scale(.98); }
+  footer { text-align:center; padding:10px 12px 16px; color:#334155; font-weight:700; }
+  @media (max-width:760px) {
+    body { padding:8px; align-items:flex-start; }
+    .app { min-height:calc(100vh - 16px); border-radius:18px; }
+    main { padding:12px; }
+    .scene { aspect-ratio:16/9; }
+    .face { border-radius:20px; padding:18px; border-width:3px; }
+    .card { border-radius:20px; }
+    .text { font-size:clamp(19px,5.2vw,34px); }
+    .back .text { font-size:clamp(18px,4.8vw,31px); }
+    button { flex:1; min-width:110px; font-size:16px; padding:13px 12px; }
+    .label { top:10px; left:12px; }
+    .tap { bottom:10px; right:12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>FLASHCARDS CPC 27</h1>
+    <p>Curso de Contabilidade – Professor Moreira</p>
+  </header>
+  <div class="bar">
+    <div class="progressText" id="counter">Cartão 1 de 65</div>
+    <div class="progressWrap"><div class="progressFill" id="progress"></div></div>
+  </div>
+  <main>
+    <div class="scene" aria-label="Flashcard: toque para virar">
+      <div class="card" id="card" onclick="flipCard()">
+        <section class="face front">
+          <div class="label">FRENTE</div>
+          <div class="text" id="frontText"></div>
+          <div class="tap">Toque no cartão para virar</div>
+        </section>
+        <section class="face back">
+          <div class="label">VERSO</div>
+          <div class="text" id="backText"></div>
+          <div class="tap">Toque no cartão para voltar</div>
+        </section>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="secondary" onclick="prevCard(event)">⬅ Voltar</button>
+      <button onclick="nextCard(event)">Avançar ➡</button>
+      <button class="secondary" onclick="restart(event)">Reiniciar</button>
+    </div>
+  </main>
+  <footer>Toque no cartão para virar • Layout horizontal</footer>
+</div>
+<script>
+const cards = [{"front": "De acordo com o CPC 27, o que caracteriza um item como Ativo Imobilizado?", "back": "É um item tangível mantido para uso na produção, serviços, aluguel ou administração, com uso esperado por mais de um período."}, {"front": "Quais são os dois critérios cumulativos para o reconhecimento inicial de um ativo imobilizado?", "back": "Probabilidade de benefícios econômicos futuros e possibilidade de mensurar o custo confiavelmente."}, {"front": "Como o CPC 27 define a 'Planta Portadora'?", "back": "Planta viva usada na produção de produtos agrícolas por mais de um período, com probabilidade remota de venda como produto."}, {"front": "Como deve ser mensurado inicialmente um item do ativo imobilizado?", "back": "Pelo seu custo."}, {"front": "Quais tributos compõem o preço de aquisição no custo inicial do imobilizado?", "back": "Impostos de importação e impostos não recuperáveis sobre a compra."}, {"front": "O que deve ser deduzido do preço de aquisição para determinar o custo de um ativo?", "back": "Descontos comerciais e abatimentos."}, {"front": "Até que momento os custos diretamente atribuíveis podem ser capitalizados no ativo imobilizado?", "back": "Até que o ativo esteja no local e na condição necessária para funcionar da forma pretendida pela administração."}, {"front": "Onde devem ser reconhecidos os custos de manutenção periódica (reparos) de um item do imobilizado?", "back": "No resultado do período em que são incorridos."}, {"front": "Exemplo de custo diretamente atribuível: _____.", "back": "Instalação e montagem"}, {"front": "Como são tratados os custos de testes para verificar o funcionamento do ativo no cálculo do custo?", "back": "São incluídos no custo, deduzindo-se as receitas líquidas da venda de itens produzidos durante os testes."}, {"front": "Por que o CPC 27 exige a capitalização da estimativa inicial de custos de desmontagem e restauração (ARO)?", "back": "Porque representam uma obrigação incursa na aquisição ou no uso do item para finalidades que não sejam produção de estoque."}, {"front": "Custos administrativos e outros custos indiretos _____ (podem/não podem) ser incluídos no custo do imobilizado.", "back": "Não podem"}, {"front": "O que ocorre com os gastos de propaganda e atividades promocionais no contexto do CPC 27?", "back": "São reconhecidos como despesa, pois não compõem o custo do item imobilizado."}, {"front": "As receitas geradas por atividades eventuais (ex: estacionamento em terreno de obra) devem ser reconhecidas no _____.", "back": "Resultado do período"}, {"front": "Qual o tratamento contábil para a diferença entre o preço à vista e o preço a prazo de um imobilizado?", "back": "Deve ser reconhecida como despesa com juros ao longo do período, a menos que seja capitalizada via CPC 20."}, {"front": "Como deve ser mensurado o custo de um imobilizado adquirido por permuta com substância comercial?", "back": "Pelo valor justo do ativo entregue, a menos que o valor justo do ativo recebido seja mais evidente."}, {"front": "Quais são os dois modelos de mensuração subsequente permitidos pelo CPC 27?", "back": "Modelo do custo e modelo de reavaliação."}, {"front": "No modelo de custo, como o ativo deve ser apresentado após o reconhecimento?", "back": "Ao custo menos qualquer depreciação acumulada e perda por redução ao valor recuperável acumulada."}, {"front": "Onde deve ser creditado um aumento no valor contábil decorrente de reavaliação?", "back": "Diretamente em conta própria do patrimônio líquido (reserva de reavaliação)."}, {"front": "Termo: Depreciação", "back": "Definição: Alocação sistemática do valor depreciável de um ativo ao longo da sua vida útil."}, {"front": "Fórmula: Valor Depreciável", "back": "Custo do ativo (ou substituto do custo) menos o valor residual."}, {"front": "A depreciação de um componente significativo deve ser feita de forma _____ do restante do ativo.", "back": "Separada"}, {"front": "Quando se inicia a depreciação de um ativo imobilizado?", "back": "Quando o ativo está disponível para uso, no local e condição pretendidos."}, {"front": "A depreciação cessa quando o ativo torna-se ocioso?", "back": "Não, a depreciação só cessa quando o ativo é baixado ou classificado como mantido para venda."}, {"front": "Quais são os três métodos de depreciação citados no CPC 27?", "back": "Método linear, método dos saldos decrescentes e método de unidades produzidas."}, {"front": "Qual método de depreciação resulta em despesa constante se o valor residual não se altera?", "back": "Método linear (ou das quotas constantes)."}, {"front": "Como se calcula a depreciação pelo método de unidades produzidas?", "back": "Baseia-se na produção ou uso reais em relação à capacidade total estimada do ativo."}, {"front": "Com que frequência a vida útil e o valor residual devem ser revisados?", "back": "Pelo menos ao final de cada exercício social."}, {"front": "Como são tratadas contabilmente as mudanças nas estimativas de vida útil ou método de depreciação?", "back": "Como mudança de estimativa contábil (prospectivamente), conforme o CPC 23."}, {"front": "Por que terrenos geralmente não são depreciados?", "back": "Porque possuem vida útil ilimitada."}, {"front": "O que ocorre se o valor residual de um ativo tornar-se igual ou superior ao seu valor contábil?", "back": "A despesa de depreciação será zero."}, {"front": "Quando um item do imobilizado deve ser baixado?", "back": "No momento da sua alienação ou quando não se espera benefícios econômicos futuros do seu uso."}, {"front": "O ganho ou perda na baixa de um ativo é a diferença entre o valor líquido da venda e o _____.", "back": "Valor contábil do ativo"}, {"front": "Qual o objetivo do teste de impairment (recuperabilidade)?", "back": "Assegurar que o valor contábil de um ativo não exceda o seu valor recuperável."}, {"front": "Fórmula: Valor Recuperável", "back": "O maior valor entre o valor justo líquido de despesas de venda e o valor em uso."}, {"front": "Definição: Valor em Uso", "back": "Valor presente dos fluxos de caixa futuros esperados com a utilização e alienação do ativo."}, {"front": "Exemplo de evidência interna de impairment: _____.", "back": "Mudança significativa na maneira como o ativo é usado ou obsolescência física."}, {"front": "Onde deve ser reconhecida uma perda por impairment?", "back": "No resultado do período como despesa."}, {"front": "Itens como peças de reposição e ferramentas de uso interno são imobilizados se a entidade espera usá-los por mais de _____.", "back": "Um período"}, {"front": "O que o termo 'componentização' (component accounting) exige das empresas?", "back": "Que identifiquem e depreciem separadamente partes do ativo com custos significativos e vidas úteis distintas."}, {"front": "Qual o tratamento para custos de inspeções importantes necessárias para a operação contínua (ex: aeronaves)?", "back": "São capitalizados como substituição se atenderem aos critérios de reconhecimento, baixando-se o saldo da inspeção anterior."}, {"front": "Honorários profissionais incorridos na aquisição de um ativo são _____ (despesas/custos do ativo).", "back": "Custos do ativo"}, {"front": "Lucros internos gerados na produção própria de um ativo devem ser _____ no cálculo do custo.", "back": "Eliminados"}, {"front": "Como o desgaste físico normal afeta a determinação da vida útil?", "back": "Reduz o período esperado de utilidade com base em turnos de trabalho e programas de manutenção."}, {"front": "Sob qual condição a depreciação é reconhecida mesmo se o valor justo exceder o valor contábil?", "back": "Desde que o valor residual não exceda o valor contábil."}, {"front": "No método da soma dos dígitos, a depreciação é maior nos _____ (primeiros/últimos) anos.", "back": "Primeiros"}, {"front": "Cálculo: Denominador do método da soma dos dígitos para vida útil de 5 anos.", "back": "$1 + 2 + 3 + 4 + 5 = 15$"}, {"front": "Um ativo imobilizado destinado à venda deve seguir as normas do _____.", "back": "CPC 31 (Ativo Não Circulante Mantido para Venda)"}, {"front": "Gastos com treinamento de pessoal para operar um novo equipamento são classificados como _____.", "back": "Despesas do período"}, {"front": "Qual a principal diferença entre o CPC 27 e o CPC 28 (Propriedade para Investimento)?", "back": "O uso pretendido: uso próprio ou administrativo (CPC 27) vs. aluguel a terceiros ou valorização de capital (CPC 28)."}, {"front": "Na reavaliação, se houver uma diminuição de valor, ela é debitada no patrimônio líquido apenas até o limite de _____.", "back": "Saldo existente na reserva de reavaliação daquele ativo"}, {"front": "A vida útil de um ativo pode ser menor do que a sua vida econômica?", "back": "Sim, conforme a política de gestão de ativos da entidade."}, {"front": "O que deve ser feito se um componente substituído não foi individualizado originalmente?", "back": "Usa-se o custo da nova peça como indicador do custo da peça original para realizar a baixa."}, {"front": "Como se chama o valor pelo qual um ativo é reconhecido após deduzir depreciação e perdas por impairment?", "back": "Valor Contábil"}, {"front": "Ativos biológicos relacionados à atividade agrícola que não sejam plantas portadoras são regidos pelo _____.", "back": "CPC 29"}, {"front": "A despesa de depreciação pode ser incluída no custo de outro ativo?", "back": "Sim, como no caso da depreciação de máquinas de produção incluída no custo dos estoques (CPC 16)."}, {"front": "Qual o impacto de prejuízos operacionais iniciais no custo do ativo?", "back": "Nenhum, pois não podem ser incluídos no valor contábil do item."}, {"front": "No modelo de reavaliação, com que regularidade as reavaliações devem ser feitas?", "back": "Com regularidade suficiente para que o valor contábil não difira materialmente do valor justo."}, {"front": "Onde deve ser feita a divulgação da conciliação do valor contábil entre o início e o fim do período?", "back": "Nas notas explicativas."}, {"front": "Conforme o CPC 27, o método de depreciação baseado na receita gerada é _____ (apropriado/inapropriado).", "back": "Inapropriado"}, {"front": "O que deve ser divulgado sobre compromissos contratuais de imobilizado?", "back": "O montante de compromissos para a aquisição de itens do ativo imobilizado."}, {"front": "Em uma permuta sem substância comercial, o custo do ativo recebido é igual ao _____.", "back": "Valor contábil do ativo cedido"}, {"front": "Como é classificado um imobilizado cujo controle foi transferido, mas o pagamento será financiado?", "back": "É baixado do imobilizado, reconhecendo-se o valor justo da contraprestação e eventuais juros no tempo."}, {"front": "A indenização de terceiros por itens do imobilizado danificados deve ser incluída no _____ quando se tornar recebível.", "back": "Resultado do período"}, {"front": "Qual o tratamento para custos de realocação de operações da entidade?", "back": "São reconhecidos como despesa quando incorridos."}];
+let current = Number(localStorage.getItem('pm_flash_cpc27_index') || 0);
+const cardEl = document.getElementById('card');
+const frontText = document.getElementById('frontText');
+const backText = document.getElementById('backText');
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+function fitIndex() { if(current < 0) current = 0; if(current >= cards.length) current = cards.length - 1; }
+function render() {
+  fitIndex();
+  cardEl.classList.remove('flipped');
+  frontText.textContent = cards[current].front;
+  backText.textContent = cards[current].back;
+  counter.textContent = `Cartão ${current+1} de ${cards.length}`;
+  progress.style.width = `${((current+1)/cards.length)*100}%`;
+  localStorage.setItem('pm_flash_cpc27_index', String(current));
+}
+function flipCard() { cardEl.classList.toggle('flipped'); }
+function nextCard(e) { e.stopPropagation(); current = (current + 1) % cards.length; render(); }
+function prevCard(e) { e.stopPropagation(); current = (current - 1 + cards.length) % cards.length; render(); }
+function restart(e) { e.stopPropagation(); current = 0; render(); }
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight') nextCard(e);
+  if(e.key === 'ArrowLeft') prevCard(e);
+  if(e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+render();
+</script>
+</body>
+</html>
