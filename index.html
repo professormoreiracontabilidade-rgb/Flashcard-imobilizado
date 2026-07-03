@@ -96,17 +96,6 @@
   }
   .front { background:var(--azul-frente); }
   .back { background:var(--rosa-verso); transform:rotateY(180deg); }
-  .label {
-    position:absolute;
-    top:18px;
-    left:22px;
-    background:var(--azul-escuro);
-    color:white;
-    padding:8px 14px;
-    border-radius:999px;
-    font-weight:800;
-    font-size:clamp(12px,1.8vw,16px);
-  }
   .tap {
     position:absolute;
     bottom:16px;
@@ -155,7 +144,6 @@
     .text { font-size:clamp(19px,5.2vw,34px); }
     .back .text { font-size:clamp(18px,4.8vw,31px); }
     button { flex:1; min-width:110px; font-size:16px; padding:13px 12px; }
-    .label { top:10px; left:12px; }
     .tap { bottom:10px; right:12px; }
   }
 </style>
@@ -174,12 +162,10 @@
     <div class="scene" aria-label="Flashcard: toque para virar">
       <div class="card" id="card" onclick="flipCard()">
         <section class="face front">
-          <div class="label">FRENTE</div>
           <div class="text" id="frontText"></div>
           <div class="tap">Toque no cartão para virar</div>
         </section>
         <section class="face back">
-          <div class="label">VERSO</div>
           <div class="text" id="backText"></div>
           <div class="tap">Toque no cartão para voltar</div>
         </section>
